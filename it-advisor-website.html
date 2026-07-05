@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baseline — IT Advisory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF7;
+    --ink:#0D0D0D;
+    --ink-soft:#454B45;
+    --line:#E2E2DC;
+    --pop:#FF4B1F;
+    --pop-deep:#D63A14;
+    --lime:#B4FF39;
+    --dark:#0D0D0D;
+    --dark-text:#FAFAF7;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.02;margin:0;letter-spacing:-0.02em;}
+  em{font-style:normal;color:var(--pop);}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px;}
+  a{color:inherit;text-decoration:none;}
+
+  /* scroll progress */
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--pop);z-index:200;width:0%;transition:width 0.1s linear;}
+
+  header{
+    position:sticky;top:0;z-index:100;background:rgba(250,250,247,0.92);
+    backdrop-filter:blur(10px);border-bottom:2px solid var(--ink);
+  }
+  header .wrap{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;}
+  .brand{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;gap:2px;}
+  .brand .dot{color:var(--pop);}
+
+  .tabs{position:relative;display:flex;gap:28px;}
+  .tab-btn{
+    background:none;border:none;cursor:pointer;padding:8px 0;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--ink-soft);transition:color 0.2s ease;font-weight:500;
+  }
+  .tab-btn:hover{color:var(--ink);}
+  .tab-btn.active{color:var(--ink);}
+  .tab-underline{position:absolute;bottom:0;height:3px;background:var(--pop);transition:left 0.35s cubic-bezier(.65,0,.35,1), width 0.35s cubic-bezier(.65,0,.35,1);}
+  .tab-btn:focus-visible{outline:2px solid var(--pop);outline-offset:4px;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:2px;
+    font-size:14.5px;font-weight:600;cursor:pointer;border:2px solid var(--ink);
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:var(--pop);border-color:var(--pop);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink);}
+  .btn-ghost{background:transparent;color:var(--ink);}
+  .btn-ghost:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--pop-deep);display:block;margin-bottom:22px;font-weight:500;
+  }
+
+  /* HERO — staggered word reveal */
+  .hero{padding:70px 0 0;}
+  .hero-inner{max-width:760px;}
+  .hero h1{font-size:clamp(42px,7vw,84px);overflow:hidden;}
+  .hero h1 .line{display:block;overflow:hidden;}
+  .hero h1 .line span{display:inline-block;transform:translateY(110%);animation:riseUp 0.7s cubic-bezier(.2,.8,.2,1) forwards;}
+  .hero h1 .line:nth-child(1) span{animation-delay:0.05s;}
+  .hero h1 .line:nth-child(2) span{animation-delay:0.2s;color:var(--pop);}
+  @keyframes riseUp{to{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){.hero h1 .line span{animation:none;transform:none;}}
+
+  .hero p.lede{font-size:18px;color:var(--ink-soft);max-width:480px;margin-top:26px;opacity:0;animation:fadeUp 0.6s ease forwards;animation-delay:0.6s;}
+  .hero-cta{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap;opacity:0;animation:fadeUp 0.6s ease forwards;animation-delay:0.75s;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){.hero p.lede,.hero-cta{animation:none;opacity:1;}}
+
+  /* marquee ticker */
+  .ticker-wrap{margin-top:60px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--ink);overflow:hidden;padding:16px 0;}
+  .ticker{display:flex;white-space:nowrap;animation:scroll 22s linear infinite;}
+  .ticker span{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;color:var(--dark-text);
+    padding:0 28px;display:flex;align-items:center;gap:28px;
+  }
+  .ticker span::after{content:'/';color:var(--lime);}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion: reduce){.ticker{animation:none;}}
+
+  /* stats — count up */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--ink);border:2px solid var(--ink);margin-top:0;}
+  .stat{background:var(--paper);padding:40px 30px;text-align:left;}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;color:var(--pop);}
+  .stat .label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);letter-spacing:0.05em;text-transform:uppercase;margin-top:8px;}
+
+  .benefits{padding:90px 0;}
+  .section-head{max-width:620px;margin-bottom:52px;}
+  .section-head h2{font-size:clamp(32px,4.4vw,48px);}
+  .section-head p{color:var(--ink-soft);margin-top:16px;font-size:16.5px;font-family:'IBM Plex Sans';}
+
+  .benefit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--ink);border:2px solid var(--ink);}
+  .benefit{background:var(--paper);padding:32px 30px;transition:background 0.25s ease, transform 0.2s ease;position:relative;}
+  .benefit:hover{background:#fff;transform:translateY(-2px);}
+  .benefit .idx{font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--pop);font-weight:700;margin-bottom:14px;}
+  .benefit h3{font-size:22px;margin-bottom:8px;font-weight:700;}
+  .benefit p{color:var(--ink-soft);font-size:14.5px;margin:0;}
+
+  section.tabsection{padding:80px 0;}
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--ink);border:2px solid var(--ink);}
+  .s-card{
+    background:var(--paper);padding:32px 26px;position:relative;overflow:hidden;
+    transition:background 0.25s ease;
+  }
+  .s-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--pop);
+    transform:scaleX(0);transform-origin:left;transition:transform 0.35s ease;
+  }
+  .s-card:hover::before{transform:scaleX(1);}
+  .s-card:hover{background:#fff;}
+  .s-card .tier{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--pop-deep);letter-spacing:0.06em;text-transform:uppercase;font-weight:500;}
+  .s-card h3{font-size:26px;margin:12px 0 12px;font-weight:700;}
+  .s-card p{color:var(--ink-soft);font-size:14.5px;margin:0 0 20px;}
+  .s-card .price{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink);border-top:2px solid var(--line);padding-top:14px;font-weight:500;}
+
+  .path{position:relative;padding-left:6px;}
+  .path svg{position:absolute;left:19px;top:6px;bottom:6px;width:3px;height:calc(100% - 12px);}
+  .path-line{stroke:var(--line);stroke-width:3;}
+  .path-line-fill{stroke:var(--pop);stroke-width:3;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.4s ease;}
+  .step{display:grid;grid-template-columns:40px 1fr;gap:26px;padding-bottom:48px;position:relative;}
+  .step:last-child{padding-bottom:0;}
+  .step .num{
+    width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
+    font-size:15px;font-weight:700;z-index:1;
+  }
+  .step h3{font-size:23px;margin-bottom:8px;font-weight:700;}
+  .step p{color:var(--ink-soft);font-size:14.5px;margin:0;max-width:460px;}
+
+  .cta-panel{background:var(--ink);color:var(--dark-text);padding:70px 48px;position:relative;overflow:hidden;border:2px solid var(--ink);}
+  .cta-panel .eyebrow{color:var(--lime);}
+  .cta-panel h2{color:#fff;font-size:clamp(32px,5vw,50px);max-width:560px;}
+  .cta-panel p{color:#B8B8B0;margin-top:18px;max-width:440px;font-size:16.5px;}
+  .cta-panel .btn-primary{background:var(--pop);border-color:var(--pop);color:var(--ink);margin-top:30px;}
+  .cta-panel .btn-primary:hover{background:var(--lime);border-color:var(--lime);box-shadow:4px 4px 0 #fff;}
+
+  footer{padding:36px 0 50px;border-top:2px solid var(--ink);}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  footer .mono{font-size:11.5px;color:var(--ink-soft);}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.65s cubic-bezier(.2,.7,.2,1),transform 0.65s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+  .stagger .reveal:nth-child(1){transition-delay:0s;}
+  .stagger .reveal:nth-child(2){transition-delay:0.08s;}
+  .stagger .reveal:nth-child(3){transition-delay:0.16s;}
+  .stagger .reveal:nth-child(4){transition-delay:0.24s;}
+
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none;}}
+
+  @media (max-width:880px){
+    .benefit-grid{grid-template-columns:1fr;}
+    .card-grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;}
+    header .wrap{flex-wrap:wrap;gap:12px;}
+    .tabs{order:3;width:100%;justify-content:space-between;}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">Baseline<span class="dot">.</span></div>
+    <nav class="tabs" role="tablist" id="tabnav">
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="tab-btn" data-tab="services" role="tab" aria-selected="false">Services</button>
+      <button class="tab-btn" data-tab="process" role="tab" aria-selected="false">Process</button>
+      <button class="tab-btn" data-tab="contact" role="tab" aria-selected="false">Contact</button>
+      <span class="tab-underline" id="underline"></span>
+    </nav>
+    <a href="mailto:hello@baselineadvisory.example" class="btn btn-ghost" style="padding:9px 18px;font-size:13px;">Book an Audit</a>
+  </div>
+</header>
+
+<main id="scrollmain">
+
+  <section id="overview" class="panel active">
+    <div class="wrap hero">
+      <div class="hero-inner">
+        <span class="eyebrow">Fractional IT · For businesses without an IT department</span>
+        <h1>
+          <span class="line"><span>Know your</span></span>
+          <span class="line"><span>baseline.</span></span>
+        </h1>
+        <p class="lede">Backups that restore. Patches that apply. One advisor checking the handful of things that actually cause disasters — and telling you plainly where you stand.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" data-goto="services">View Services</a>
+          <a class="btn btn-ghost" data-goto="contact">Book an Audit</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker">
+        <span>LAW FIRMS</span><span>ACCOUNTING PRACTICES</span><span>INSURANCE AGENCIES</span><span>CONSULTING FIRMS</span><span>INDEPENDENT CLINICS</span><span>REAL ESTATE OFFICES</span>
+        <span>LAW FIRMS</span><span>ACCOUNTING PRACTICES</span><span>INSURANCE AGENCIES</span><span>CONSULTING FIRMS</span><span>INDEPENDENT CLINICS</span><span>REAL ESTATE OFFICES</span>
+      </div>
+    </div>
+
+    <div class="stats stagger">
+      <div class="stat reveal"><div class="num" data-count="100">0</div><div class="label">% Backups Verified</div></div>
+      <div class="stat reveal"><div class="num" data-count="24">0</div><div class="label">HR Report Turnaround</div></div>
+      <div class="stat reveal"><div class="num" data-count="0">0</div><div class="label">Surprise Invoices</div></div>
+    </div>
+
+    <div class="wrap benefits">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why Baseline</span>
+        <h2>An advisor, not a ticket queue</h2>
+        <p>Built around how small businesses actually operate — lean, direct, and honest about scope.</p>
+      </div>
+      <div class="benefit-grid stagger">
+        <div class="benefit reveal"><div class="idx">01</div><h3>Start with clarity</h3><p>Every engagement opens with a written audit — findings, not vague promises.</p></div>
+        <div class="benefit reveal"><div class="idx">02</div><h3>Bounded scope</h3><p>Clear hours, clear pricing, and a defined line between advisory and hands-on work.</p></div>
+        <div class="benefit reveal"><div class="idx">03</div><h3>Written monthly reports</h3><p>Backups, patching, and security status delivered in plain English, every month.</p></div>
+        <div class="benefit reveal"><div class="idx">04</div><h3>No long-term lock-in</h3><p>Start with a single audit. Continue only if it's clearly worth it to you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="panel">
+    <div class="wrap tabsection">
+      <div class="section-head reveal">
+        <span class="eyebrow">Services</span>
+        <h2>Three ways to work together</h2>
+        <p>Start with a clear-eyed audit. Stay for the peace of mind of someone watching, permanently.</p>
+      </div>
+      <div class="card-grid stagger">
+        <div class="s-card reveal">
+          <span class="tier">Tier 1</span>
+          <h3>Advisory Audit</h3>
+          <p>A one-time assessment of backups, security, patching, and network health — delivered as a ranked, plain-English report.</p>
+          <span class="price">From $150 · one-time</span>
+        </div>
+        <div class="s-card reveal">
+          <span class="tier">Tier 2</span>
+          <h3>Advisory Retainer</h3>
+          <p>Monthly monitoring, patch oversight, and backup verification, with included hours and a report you can trust.</p>
+          <span class="price">From $150/mo</span>
+        </div>
+        <div class="s-card reveal">
+          <span class="tier">Tier 3</span>
+          <h3>Light Hands-On Work</h3>
+          <p>Settings, installs, and the fixes your audit turned up — handled directly, within a clear, bounded scope.</p>
+          <span class="price">Included, or $75–100/hr</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="panel">
+    <div class="wrap tabsection">
+      <div class="section-head reveal">
+        <span class="eyebrow">Process</span>
+        <h2>How an engagement actually goes</h2>
+        <p>No surprises, no scope creep — every step ends with something in writing.</p>
+      </div>
+      <div class="path reveal">
+        <svg><line x1="1" y1="0" x2="1" y2="100%" class="path-line"/><line x1="1" y1="0" x2="1" y2="100%" class="path-line-fill" id="pathfill"/></svg>
+        <div class="step"><div class="num">1</div><div><h3>Audit</h3><p>A structured walkthrough of your systems, on-site or remote.</p></div></div>
+        <div class="step"><div class="num">2</div><div><h3>Report</h3><p>Findings ranked Critical, Important, and Good Practice — no jargon.</p></div></div>
+        <div class="step"><div class="num">3</div><div><h3>Fix or Retain</h3><p>Handle urgent items now, or move to an ongoing retainer.</p></div></div>
+        <div class="step"><div class="num">4</div><div><h3>Baseline</h3><p>Monthly checks, quiet monitoring, a report you can trust.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="panel">
+    <div class="wrap tabsection">
+      <div class="cta-panel reveal">
+        <span class="eyebrow">Book an Audit</span>
+        <h2>Start with an audit. See exactly where you stand.</h2>
+        <p>Fixed price, no obligation to continue — most clients decide to, once they see the report.</p>
+        <a href="mailto:hello@baselineadvisory.example" class="btn btn-primary">Book Your Advisory Audit</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="font-size:16px;">Baseline<span class="dot">.</span></div>
+    <span class="mono">Fractional IT for Small Business</span>
+  </div>
+</footer>
+
+<script>
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  const underline = document.getElementById('underline');
+
+  function positionUnderline(btn){
+    underline.style.left = btn.offsetLeft + 'px';
+    underline.style.width = btn.offsetWidth + 'px';
+  }
+  function showTab(name){
+    const btn = [...tabBtns].find(b=>b.dataset.tab===name);
+    tabBtns.forEach(b=>{ const on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
+    panels.forEach(p=>p.classList.toggle('active', p.id===name));
+    positionUnderline(btn);
+    window.scrollTo({top:0, behavior:'instant'});
+    revealCheck();
+    updateProgress();
+  }
+  tabBtns.forEach(b=>b.addEventListener('click', ()=>showTab(b.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach(el=>{
+    el.addEventListener('click',(e)=>{e.preventDefault(); showTab(el.dataset.goto);});
+  });
+  window.addEventListener('load', ()=>positionUnderline(document.querySelector('.tab-btn.active')));
+  window.addEventListener('resize', ()=>positionUnderline(document.querySelector('.tab-btn.active')));
+
+  // scroll progress bar
+  const progress = document.getElementById('progress');
+  function updateProgress(){
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = (isNaN(scrolled)?0:scrolled) + '%';
+  }
+  window.addEventListener('scroll', updateProgress);
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.15});
+  function revealCheck(){ document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)); }
+  revealCheck();
+
+  // count-up stats
+  const counted = new Set();
+  const cio = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && !counted.has(e.target)){
+        counted.add(e.target);
+        const el = e.target;
+        const target = parseInt(el.dataset.count,10);
+        const dur = 1100;
+        const start = performance.now();
+        function tick(now){
+          const p = Math.min((now-start)/dur,1);
+          el.textContent = Math.round(target * (1-Math.pow(1-p,3)));
+          if(p<1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    });
+  },{threshold:0.4});
+  document.querySelectorAll('.num[data-count]').forEach(el=>cio.observe(el));
+
+  // process path draw-in
+  const pathfill = document.getElementById('pathfill');
+  const pathEl = document.querySelector('.path');
+  if(pathEl){
+    const pio = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ pathfill.style.strokeDashoffset='0'; pio.unobserve(e.target);} });
+    },{threshold:0.2});
+    pio.observe(pathEl);
+  }
+
+  updateProgress();
+</script>
+
+</body>
+</html>
